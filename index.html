@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Competency Passport &amp; Skills Validation — Unlocking Displaced Talent (Track 1)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          },
+          colors: {
+            institutional: {
+              900: '#0b2545',
+              800: '#13315c',
+              700: '#1d4ed8',
+              600: '#0f766e',
+              500: '#0d9488',
+              50: '#f8fafc'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+  <!-- Non-blocking Notification Toast Banner (replaces alert/confirm) -->
+  <div id="toast-banner" class="no-print fixed bottom-5 right-5 z-50 hidden max-w-md rounded-xl bg-institutional-900 text-white px-4 py-3.5 shadow-xl border border-slate-700 flex items-start gap-3 transition-all" role="status" aria-live="polite">
+    <div id="toast-icon" class="mt-0.5 h-5 w-5 shrink-0 rounded-full bg-teal-500/20 text-teal-300 flex items-center justify-center text-xs font-bold">✓</div>
+    <p id="toast-message" class="text-sm leading-snug flex-1"></p>
+    <button type="button" id="toast-close" class="text-slate-400 hover:text-white text-xs font-semibold px-1.5 py-0.5 rounded-md">✕</button>
+  </div>
+
+  <!-- Top Institutional Header -->
+  <header class="bg-gradient-to-br from-institutional-900 via-institutional-800 to-slate-900 text-white border-b-4 border-teal-500">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div class="max-w-3xl">
+          <div class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3.5 py-1 text-xs font-semibold tracking-wide uppercase text-teal-200 mb-3">
+            <span>ILO Mini-Hackathon • Track 1</span>
+            <span>•</span>
+            <span>Credential Recognition &amp; Skills Validation</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
+            Unlocking Displaced Talent: Competency Passport Studio
+          </h1>
+          <p class="mt-2.5 text-sm sm:text-base text-slate-200 leading-relaxed">
+            Enabling skilled refugees with missing paper credentials, foreign degrees, or prior experience to validate real-world competencies, access fee-waived bridging stipends, and generate portable employer-ready passports.
+          </p>
+        </div>
+
+        <!-- UN SDG Badges (Focus on SDG 4 & SDG 8 + Context SDGs) -->
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div class="rounded-xl bg-[#c5192d] px-3.5 py-2.5 text-white shadow-md">
+            <div class="text-[11px] font-bold uppercase tracking-wider opacity-90">Primary Goal</div>
+            <div class="text-sm font-extrabold">SDG 4: Quality Education</div>
+          </div>
+          <div class="rounded-xl bg-[#a21942] px-3.5 py-2.5 text-white shadow-md">
+            <div class="text-[11px] font-bold uppercase tracking-wider opacity-90">Primary Goal</div>
+            <div class="text-sm font-extrabold">SDG 8: Decent Work</div>
+          </div>
+          <div class="flex flex-col gap-1.5 text-xs font-semibold text-slate-200 bg-white/10 rounded-xl px-3 py-2 border border-white/10">
+            <span>SDG 10: Reduced Inequalities</span>
+            <span>SDG 16 &amp; 17: Institutions &amp; Partnerships</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-7">
+    <!-- Live Impact & Benchmark Counters -->
+    <section aria-label="Track 1 Impact Metrics" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Passports Issued</span>
+          <span class="rounded-lg bg-teal-50 text-teal-700 text-xs font-bold px-2 py-0.5">SDG 4 &amp; 8</span>
+        </div>
+        <div id="metric-passports" class="mt-2 text-3xl font-extrabold text-institutional-900">0</div>
+        <p class="mt-1 text-xs text-slate-500">Verified competency profiles in registry</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Missing-Doc Waivers</span>
+          <span class="rounded-lg bg-blue-50 text-blue-700 text-xs font-bold px-2 py-0.5">Equivalency</span>
+        </div>
+        <div id="metric-waivers" class="mt-2 text-3xl font-extrabold text-institutional-900">0</div>
+        <p class="mt-1 text-xs text-slate-500">Paper diplomas bypassed via skills audit</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Stipends Allocated</span>
+          <span class="rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold px-2 py-0.5">Enablement</span>
+        </div>
+        <div id="metric-stipends" class="mt-2 text-2xl sm:text-3xl font-extrabold text-teal-700">KES 0</div>
+        <p class="mt-1 text-xs text-slate-500">Exam fee waivers &amp; connectivity support</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Avg. Readiness Score</span>
+          <span class="rounded-lg bg-amber-50 text-amber-700 text-xs font-bold px-2 py-0.5">Market Fit</span>
+        </div>
+        <div id="metric-readiness" class="mt-2 text-3xl font-extrabold text-institutional-900">0%</div>
+        <p class="mt-1 text-xs text-slate-500">Practical &amp; workplace verification index</p>
+      </div>
+    </section>
+
+    <!-- Primary Two-Column Builder + Live Passport Preview -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+      <!-- Left Column: Competency Passport & Bridging Pathway Builder -->
+      <section class="no-print lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-7">
+        <div class="border-b border-slate-200 pb-4 mb-6">
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Step-by-Step Validation Workflow</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-institutional-900 mt-0.5">
+            Competency Passport &amp; Bridging Pathway Builder
+          </h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Configure candidate background, credential status, and demonstrated competencies to calculate a tailored bridging track and fee-waiver stipend.
+          </p>
+        </div>
+
+        <form id="passport-form" class="space-y-5">
+          <!-- Candidate Identity & Sector -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="candidate-name" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                Candidate Full Name *
+              </label>
+              <input
+                type="text"
+                id="candidate-name"
+                required
+                placeholder="e.g., Halima Abdi"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              />
+            </div>
+
+            <div>
+              <label for="candidate-origin" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                Origin / Host Hub
+              </label>
+              <input
+                type="text"
+                id="candidate-origin"
+                placeholder="e.g., Nairobi / Kakuma Hub"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="sm:col-span-2">
+              <label for="sector-select" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                Professional Sector *
+              </label>
+              <select
+                id="sector-select"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              >
+                <option value="Software & Cloud Engineering">Software &amp; Cloud Engineering</option>
+                <option value="Healthcare & Clinical Support">Healthcare &amp; Clinical Support</option>
+                <option value="Finance & Data Analytics">Finance &amp; Data Analytics</option>
+                <option value="Skilled Trades & Engineering">Skilled Trades &amp; Engineering</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="years-exp" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                Experience (Yrs) *
+              </label>
+              <input
+                type="number"
+                id="years-exp"
+                min="0"
+                max="40"
+                value="4"
+                required
+                class="w-full rounded-xl border border-slate-300 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              />
+            </div>
+          </div>
+
+          <!-- Credential Documentation Status -->
+          <div>
+            <span class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+              Credential Documentation Status *
+            </span>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <label class="cursor-pointer rounded-xl border border-slate-300 p-3 hover:border-teal-600 transition has-[:checked]:border-teal-600 has-[:checked]:bg-teal-50/60">
+                <input type="radio" name="docStatus" value="missing" class="sr-only" checked />
+                <div class="text-xs font-bold text-institutional-900">Missing Paper Records</div>
+                <div class="text-[11px] text-slate-600 mt-0.5">Diploma/transcript lost in displacement</div>
+              </label>
+
+              <label class="cursor-pointer rounded-xl border border-slate-300 p-3 hover:border-teal-600 transition has-[:checked]:border-teal-600 has-[:checked]:bg-teal-50/60">
+                <input type="radio" name="docStatus" value="foreign" class="sr-only" />
+                <div class="text-xs font-bold text-institutional-900">Foreign Degree</div>
+                <div class="text-[11px] text-slate-600 mt-0.5">Needs local equivalency mapping</div>
+              </label>
+
+              <label class="cursor-pointer rounded-xl border border-slate-300 p-3 hover:border-teal-600 transition has-[:checked]:border-teal-600 has-[:checked]:bg-teal-50/60">
+                <input type="radio" name="docStatus" value="digital" class="sr-only" />
+                <div class="text-xs font-bold text-institutional-900">Digital / Partial Proof</div>
+                <div class="text-[11px] text-slate-600 mt-0.5">Scans, certificates, or employer letters</div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Interactive Competency Checklist & Live Readiness Score -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-sm font-bold text-institutional-900">Practical Competency Checklist</h3>
+                <p class="text-xs text-slate-600">Select verified skills &amp; evidence items to compute real-time readiness score.</p>
+              </div>
+              <div class="text-right">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">Live Readiness</span>
+                <span id="live-readiness-badge" class="inline-block rounded-lg bg-teal-600 text-white text-sm font-extrabold px-2.5 py-0.5">0%</span>
+              </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden mb-4">
+              <div id="live-readiness-bar" class="h-full bg-teal-600 transition-all duration-300" style="width: 0%;"></div>
+            </div>
+
+            <div id="competency-checklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- Populated dynamically based on selected sector -->
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              type="submit"
+              class="flex-1 sm:flex-initial rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm px-6 py-3 shadow-sm transition cursor-pointer"
+            >
+              Issue Competency Passport
+            </button>
+            <button
+              type="button"
+              id="reset-form-btn"
+              class="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm px-4 py-3 transition cursor-pointer"
+            >
+              Clear Form
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right Column: Active Digital Competency Passport & Stipend Breakdown -->
+      <section class="lg:col-span-5 space-y-5">
+        <div id="passport-preview-card" class="print-card bg-white rounded-2xl border-2 border-institutional-800/15 shadow-md overflow-hidden">
+          <!-- Passport Banner -->
+          <div class="bg-institutional-900 text-white px-6 py-4 flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-widest text-teal-300">Verified Skills Credential</div>
+              <div id="passport-id-display" class="text-lg font-extrabold tracking-wide mt-0.5">CP-2026-849201</div>
+            </div>
+            <span class="rounded-lg bg-teal-500/20 border border-teal-400/40 text-teal-200 text-xs font-bold px-2.5 py-1">
+              SDG 4 &amp; 8 Aligned
+            </span>
+          </div>
+
+          <div class="p-6 space-y-4">
+            <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+              <div>
+                <h3 id="passport-name-display" class="text-xl font-extrabold text-institutional-900">Halima Abdi</h3>
+                <p id="passport-sector-display" class="text-sm font-semibold text-teal-700">Software &amp; Cloud Engineering</p>
+                <p id="passport-meta-display" class="text-xs text-slate-500 mt-0.5">4 yrs experience • Nairobi / Kakuma Hub</p>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="block text-[11px] font-bold uppercase text-slate-400">Readiness</span>
+                <span id="passport-score-display" class="text-xl font-extrabold text-institutional-900">75%</span>
+              </div>
+            </div>
+
+            <!-- Credential Equivalency & Bridging Track -->
+            <div class="space-y-2.5 text-sm">
+              <div class="rounded-xl bg-slate-50 p-3.5 border border-slate-200/80">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Credential Recognition &amp; Waiver Rule</div>
+                <p id="passport-waiver-display" class="text-slate-800 font-medium mt-1 leading-snug">
+                  Paper diploma waived under Competency Equivalency Protocol; fast-tracked to practical skills validation.
+                </p>
+              </div>
+
+              <div class="rounded-xl bg-teal-50/70 p-3.5 border border-teal-200/80">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-teal-800">Recommended Bridging &amp; Assessment Track</div>
+                <p id="passport-bridging-display" class="text-slate-900 font-semibold mt-1 leading-snug">
+                  4-Week Cloud &amp; DevOps Competency Sprint + Live Architecture Review
+                </p>
+              </div>
+
+              <!-- Fee Waiver & Bridging Stipend Breakdown -->
+              <div class="rounded-xl bg-institutional-50 p-3.5 border border-slate-200">
+                <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-institutional-900 mb-2">
+                  <span>Fee Waiver &amp; Stipend Breakdown</span>
+                  <span id="passport-total-stipend" class="text-teal-700 font-extrabold">KES 18,000 Total</span>
+                </div>
+                <dl id="passport-stipend-breakdown" class="grid grid-cols-2 gap-2 text-xs text-slate-700">
+                  <div class="bg-white rounded-lg p-2 border border-slate-200/70">
+                    <dt class="text-slate-500">Exam / Audit Fee</dt>
+                    <dd class="font-bold text-emerald-700 mt-0.5">100% Waived</dd>
+                  </div>
+                  <div class="bg-white rounded-lg p-2 border border-slate-200/70">
+                    <dt class="text-slate-500">Connectivity &amp; Study Stipend</dt>
+                    <dd id="passport-stipend-amount" class="font-bold text-institutional-900 mt-0.5">KES 18,000</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <!-- Validated Competencies -->
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Validated Competencies</div>
+                <div id="passport-skills-display" class="flex flex-wrap gap-1.5">
+                  <span class="rounded-lg bg-slate-100 text-slate-700 text-xs font-medium px-2.5 py-1">Cloud Deployment (AWS/GCP)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Export & Copy Controls -->
+            <div class="no-print pt-3 border-t border-slate-200 flex flex-wrap gap-2">
+              <button
+                type="button"
+                id="copy-summary-btn"
+                class="flex-1 rounded-xl bg-institutional-900 hover:bg-institutional-800 text-white text-xs font-bold py-2.5 px-3 transition cursor-pointer"
+              >
+                Copy Summary
+              </button>
+              <button
+                type="button"
+                id="export-json-btn"
+                class="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold py-2.5 px-3 transition cursor-pointer"
+              >
+                Export JSON
+              </button>
+              <button
+                type="button"
+                id="export-txt-btn"
+                class="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold py-2.5 px-3 transition cursor-pointer"
+              >
+                Export TXT
+              </button>
+              <button
+                type="button"
+                id="print-passport-btn"
+                class="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold py-2.5 px-3 transition cursor-pointer"
+              >
+                Print
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Filterable & Searchable Issued Passports Directory -->
+    <section class="no-print bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-7">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-200 pb-5 mb-5">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Repeatable Cohort Registry</span>
+          <h2 class="text-xl font-bold text-institutional-900">Issued Competency Passports Directory</h2>
+          <p class="text-sm text-slate-600 mt-0.5">
+            Search or filter verified refugee talent passports saved locally in your browser.
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input
+            type="search"
+            id="directory-search"
+            placeholder="Search by name, ID, or skill..."
+            class="rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 focus:bg-white focus:border-teal-600 focus:outline-none min-w-[220px]"
+          />
+          <select
+            id="directory-sector-filter"
+            class="rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 focus:bg-white focus:border-teal-600 focus:outline-none"
+          >
+            <option value="ALL">All Sectors</option>
+            <option value="Software & Cloud Engineering">Software &amp; Cloud Engineering</option>
+            <option value="Healthcare & Clinical Support">Healthcare &amp; Clinical Support</option>
+            <option value="Finance & Data Analytics">Finance &amp; Data Analytics</option>
+            <option value="Skilled Trades & Engineering">Skilled Trades &amp; Engineering</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="directory-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="no-print bg-white border-t border-slate-200 py-5 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4">
+      "Unlocking Displaced Talent: Pathways for Skilled Refugees" • Track 1: Credential Recognition &amp; Skills Validation (SDG 4 &amp; SDG 8)
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * Sector-specific competency checklists, bridging tracks, and stipend allocations
+     * tailored for Track 1 (SDGs 4 & 8: Quality Education & Decent Work).
+     */
+    const SECTOR_CONFIG = {
+      "Software & Cloud Engineering": {
+        bridgingTrack: "4-Week Applied Cloud & Software Engineering Validation Sprint",
+        assessmentMethod: "Live GitHub Code Audit + Cloud Deployment Practical Lab",
+        durationWeeks: 4,
+        stipendKES: 18000,
+        skills: [
+          "Cloud Deployment (AWS / GCP / Azure)",
+          "Full-Stack or Backend Programming",
+          "Git Version Control & CI/CD Workflows",
+          "Relational / NoSQL Database Design",
+          "Technical Problem-Solving & Debugging"
+        ]
+      },
+      "Healthcare & Clinical Support": {
+        bridgingTrack: "6-Week Allied Health & Tele-Triage Equivalency Program",
+        assessmentMethod: "Structured Clinical Case Simulation + Practical Protocol Review",
+        durationWeeks: 6,
+        stipendKES: 22000,
+        skills: [
+          "Patient Triage & Clinical Documentation",
+          "Infection Prevention & Safety Standards",
+          "Community & Primary Care Coordination",
+          "Digital Health / EMR Record Systems",
+          "Multilingual Patient Communication"
+        ]
+      },
+      "Finance & Data Analytics": {
+        bridgingTrack: "3-Week Financial Reporting & Data Analytics Verification Track",
+        assessmentMethod: "Practical Financial Modeling Case + SQL/Spreadsheet Audit",
+        durationWeeks: 3,
+        stipendKES: 15000,
+        skills: [
+          "Financial Accounting & Reconciliation",
+          "Advanced Spreadsheets & Data Modeling",
+          "SQL Querying & Dashboard Reporting",
+          "Audit Controls & Compliance Basics",
+          "Quantitative Insight Presentation"
+        ]
+      },
+      "Skilled Trades & Engineering": {
+        bridgingTrack: "5-Week Technical Systems & Workplace Safety Validation Track",
+        assessmentMethod: "Hands-On Workshop / Diagnostic Test + Safety Certification",
+        durationWeeks: 5,
+        stipendKES: 20000,
+        skills: [
+          "Electrical / Mechanical / Solar Diagnostics",
+          "Technical Blueprint & Schematic Reading",
+          "Occupational Health & Safety (OSH)",
+          "Preventive Maintenance & Calibration",
+          "Field Operations & Quality Inspection"
+        ]
+      }
+    };
+
+    // Pre-populated sample records for immediate demonstration & filtering
+    const SEED_PASSPORTS = [
+      {
+        id: "CP-2026-849201",
+        name: "Halima Abdi",
+        origin: "Nairobi / Kakuma Hub",
+        sector: "Software & Cloud Engineering",
+        yearsExp: 4,
+        docStatus: "missing",
+        readinessScore: 80,
+        skills: [
+          "Cloud Deployment (AWS / GCP / Azure)",
+          "Full-Stack or Backend Programming",
+          "Git Version Control & CI/CD Workflows",
+          "Technical Problem-Solving & Debugging"
+        ],
+        bridgingTrack: "4-Week Applied Cloud & Software Engineering Validation Sprint",
+        assessmentMethod: "Live GitHub Code Audit + Cloud Deployment Practical Lab",
+        stipendKES: 18000,
+        createdAt: "2026-11-25T09:30:00Z"
+      },
+      {
+        id: "CP-2026-512084",
+        name: "Jean-Luc Niyonzima",
+        origin: "Nairobi Urban Hub",
+        sector: "Finance & Data Analytics",
+        yearsExp: 6,
+        docStatus: "foreign",
+        readinessScore: 80,
+        skills: [
+          "Financial Accounting & Reconciliation",
+          "Advanced Spreadsheets & Data Modeling",
+          "SQL Querying & Dashboard Reporting",
+          "Audit Controls & Compliance Basics"
+        ],
+        bridgingTrack: "3-Week Financial Reporting & Data Analytics Verification Track",
+        assessmentMethod: "Practical Financial Modeling Case + SQL/Spreadsheet Audit",
+        stipendKES: 15000,
+        createdAt: "2026-11-26T14:15:00Z"
+      },
+      {
+        id: "CP-2026-390417",
+        name: "Dr. Farida Osman",
+        origin: "Dadaab / Nairobi",
+        sector: "Healthcare & Clinical Support",
+        yearsExp: 7,
+        docStatus: "digital",
+        readinessScore: 100,
+        skills: [
+          "Patient Triage & Clinical Documentation",
+          "Infection Prevention & Safety Standards",
+          "Community & Primary Care Coordination",
+          "Digital Health / EMR Record Systems",
+          "Multilingual Patient Communication"
+        ],
+        bridgingTrack: "6-Week Allied Health & Tele-Triage Equivalency Program",
+        assessmentMethod: "Structured Clinical Case Simulation + Practical Protocol Review",
+        stipendKES: 22000,
+        createdAt: "2026-11-27T11:00:00Z"
+      }
+    ];
+
+    const STORAGE_KEY = "talentbridge_track1_passports_v1";
+    let passports = [];
+    let activePassport = null;
+
+    // Non-blocking toast message helper
+    let toastTimer = null;
+    function showToast(message, isError = false) {
+      const banner = document.getElementById("toast-banner");
+      const msgEl = document.getElementById("toast-message");
+      const iconEl = document.getElementById("toast-icon");
+      msgEl.textContent = message;
+      iconEl.textContent = isError ? "!" : "✓";
+      iconEl.className = isError
+        ? "mt-0.5 h-5 w-5 shrink-0 rounded-full bg-rose-500/20 text-rose-300 flex items-center justify-center text-xs font-bold"
+        : "mt-0.5 h-5 w-5 shrink-0 rounded-full bg-teal-500/20 text-teal-300 flex items-center justify-center text-xs font-bold";
+      banner.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.add("hidden"), 4000);
+    }
+
+    document.getElementById("toast-close").addEventListener("click", () => {
+      document.getElementById("toast-banner").classList.add("hidden");
+    });
+
+    // Load or seed passports in localStorage safely
+    function loadPassports() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            passports = parsed;
+            return;
+          }
+        }
+        passports = [...SEED_PASSPORTS];
+        savePassports();
+      } catch (err) {
+        console.error("Storage read error:", err);
+        passports = [...SEED_PASSPORTS];
+      }
+    }
+
+    function savePassports() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(passports));
+      } catch (err) {
+        console.error("Storage write error:", err);
+        showToast("Could not persist changes to browser storage.", true);
+      }
+    }
+
+    // Render checklist for chosen sector
+    function renderChecklist(sector, preselectedSkills = []) {
+      const config = SECTOR_CONFIG[sector] || SECTOR_CONFIG["Software & Cloud Engineering"];
+      const container = document.getElementById("competency-checklist");
+      container.innerHTML = config.skills
+        .map((skill, idx) => {
+          const checked = preselectedSkills.includes(skill);
+          return `
+            <label class="flex items-center gap-2.5 rounded-xl bg-white border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:border-teal-500 cursor-pointer transition">
+              <input
+                type="checkbox"
+                name="skillItem"
+                value="${escapeHtml(skill)}"
+                ${checked ? "checked" : ""}
+                class="skill-checkbox h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500"
+              />
+              <span>${escapeHtml(skill)}</span>
+            </label>
+          `;
+        })
+        .join("");
+
+      container.querySelectorAll(".skill-checkbox").forEach((cb) => {
+        cb.addEventListener("change", updateLiveReadiness);
+      });
+      updateLiveReadiness();
+    }
+
+    function getSelectedSkills() {
+      return Array.from(document.querySelectorAll(".skill-checkbox:checked")).map((el) => el.value);
+    }
+
+    function calculateReadinessScore(selectedCount, totalCount, yearsExp, docStatus) {
+      const skillRatio = totalCount > 0 ? selectedCount / totalCount : 0;
+      const expBonus = Math.min(Number(yearsExp) || 0, 8) * 1.5; // up to +12 pts
+      const docBonus = docStatus === "digital" ? 8 : docStatus === "foreign" ? 5 : 3;
+      const rawScore = Math.round(skillRatio * 80 + expBonus + docBonus);
+      return Math.min(100, Math.max(10, rawScore));
+    }
+
+    function updateLiveReadiness() {
+      const sector = document.getElementById("sector-select").value;
+      const config = SECTOR_CONFIG[sector] || SECTOR_CONFIG["Software & Cloud Engineering"];
+      const selected = getSelectedSkills();
+      const years = document.getElementById("years-exp").value;
+      const docStatus = document.querySelector('input[name="docStatus"]:checked')?.value || "missing";
+
+      const score = calculateReadinessScore(selected.length, config.skills.length, years, docStatus);
+      document.getElementById("live-readiness-badge").textContent = `${score}%`;
+      document.getElementById("live-readiness-bar").style.width = `${score}%`;
+    }
+
+    function getWaiverMessage(docStatus, sector) {
+      const config = SECTOR_CONFIG[sector];
+      if (docStatus === "missing") {
+        return `Paper diploma/transcript waived under Refugee Competency Equivalency Protocol. Candidate advances directly to ${config.assessmentMethod}.`;
+      }
+      if (docStatus === "foreign") {
+        return `Foreign credential mapped to practical competency benchmarks with guided equivalency support and ${config.assessmentMethod}.`;
+      }
+      return `Existing digital/partial documentation paired with ${config.assessmentMethod} for fast-track verification.`;
+    }
+
+    // Render active Competency Passport card on right panel
+    function renderPassportPreview(passport) {
+      activePassport = passport;
+      document.getElementById("passport-id-display").textContent = passport.id;
+      document.getElementById("passport-name-display").textContent = passport.name;
+      document.getElementById("passport-sector-display").textContent = passport.sector;
+      document.getElementById("passport-meta-display").textContent =
+        `${passport.yearsExp} yrs experience • ${passport.origin || "Host Hub"}`;
+      document.getElementById("passport-score-display").textContent = `${passport.readinessScore}%`;
+      document.getElementById("passport-waiver-display").textContent = getWaiverMessage(
+        passport.docStatus,
+        passport.sector
+      );
+      document.getElementById("passport-bridging-display").textContent =
+        `${passport.bridgingTrack} (${passport.assessmentMethod})`;
+      document.getElementById("passport-total-stipend").textContent =
+        `KES ${Number(passport.stipendKES).toLocaleString()} Total`;
+      document.getElementById("passport-stipend-amount").textContent =
+        `KES ${Number(passport.stipendKES).toLocaleString()}`;
+
+      const skillsContainer = document.getElementById("passport-skills-display");
+      if (passport.skills && passport.skills.length > 0) {
+        skillsContainer.innerHTML = passport.skills
+          .map(
+            (s) =>
+              `<span class="rounded-lg bg-slate-100 border border-slate-200/80 text-slate-800 text-xs font-medium px-2.5 py-1">${escapeHtml(s)}</span>`
+          )
+          .join("");
+      } else {
+        skillsContainer.innerHTML = `<span class="text-xs text-slate-500">Practical assessment scheduled</span>`;
+      }
+    }
+
+    // Update top KPI counters
+    function updateMetrics() {
+      const totalPassports = passports.length;
+      const waiversCount = passports.filter((p) => p.docStatus === "missing").length;
+      const totalStipends = passports.reduce((sum, p) => sum + (Number(p.stipendKES) || 0), 0);
+      const avgReadiness =
+        totalPassports > 0
+          ? Math.round(
+              passports.reduce((sum, p) => sum + (Number(p.readinessScore) || 0), 0) / totalPassports
+            )
+          : 0;
+
+      document.getElementById("metric-passports").textContent = totalPassports;
+      document.getElementById("metric-waivers").textContent = waiversCount;
+      document.getElementById("metric-stipends").textContent = `KES ${totalStipends.toLocaleString()}`;
+      document.getElementById("metric-readiness").textContent = `${avgReadiness}%`;
+    }
+
+    // Render searchable & filterable passports directory
+    function renderDirectory() {
+      const query = document.getElementById("directory-search").value.trim().toLowerCase();
+      const sectorFilter = document.getElementById("directory-sector-filter").value;
+      const listEl = document.getElementById("directory-list");
+
+      const filtered = passports.filter((p) => {
+        const matchesSector = sectorFilter === "ALL" || p.sector === sectorFilter;
+        const haystack = `${p.id} ${p.name} ${p.sector} ${p.origin} ${(p.skills || []).join(" ")}`.toLowerCase();
+        const matchesQuery = !query || haystack.includes(query);
+        return matchesSector && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="col-span-full rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
+            No matching Competency Passports found. Try another search term or issue a new passport above.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map(
+          (p) => `
+          <article class="rounded-xl border border-slate-200 bg-slate-50/60 p-4 flex flex-col justify-between gap-3 hover:border-teal-500 transition">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-institutional-900">${escapeHtml(p.id)}</span>
+                <span class="rounded-md bg-teal-100 text-teal-800 text-[11px] font-bold px-2 py-0.5">${p.readinessScore}% Ready</span>
+              </div>
+              <h3 class="text-base font-bold text-slate-900 mt-1.5">${escapeHtml(p.name)}</h3>
+              <p class="text-xs font-semibold text-teal-700">${escapeHtml(p.sector)}</p>
+              <p class="text-xs text-slate-500 mt-1">${p.yearsExp} yrs exp • ${escapeHtml(p.origin || "Host Hub")}</p>
+              <p class="text-xs text-slate-700 mt-2 line-clamp-2">${escapeHtml(p.bridgingTrack)}</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-200/80">
+              <span class="text-xs font-bold text-slate-700">Stipend: KES ${Number(p.stipendKES).toLocaleString()}</span>
+              <button
+                type="button"
+                onclick="loadPassportIntoPreview('${escapeHtml(p.id)}')"
+                class="text-xs font-bold text-institutional-800 hover:text-teal-700 underline cursor-pointer"
+              >
+                View Passport
+              </button>
+            </div>
+          </article>
+        `
+        )
+        .join("");
+    }
+
+    window.loadPassportIntoPreview = function (id) {
+      const found = passports.find((p) => p.id === id);
+      if (found) {
+        renderPassportPreview(found);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        showToast(`Loaded Competency Passport ${found.id} for ${found.name}.`);
+      }
+    };
+
+    // Form submission handler
+    document.getElementById("passport-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      try {
+        const name = document.getElementById("candidate-name").value.trim();
+        const origin = document.getElementById("candidate-origin").value.trim() || "Host Hub";
+        const sector = document.getElementById("sector-select").value;
+        const yearsExp = Math.max(0, Number(document.getElementById("years-exp").value) || 0);
+        const docStatus = document.querySelector('input[name="docStatus"]:checked')?.value || "missing";
+        const skills = getSelectedSkills();
+        const config = SECTOR_CONFIG[sector] || SECTOR_CONFIG["Software & Cloud Engineering"];
+        const readinessScore = calculateReadinessScore(skills.length, config.skills.length, yearsExp, docStatus);
+
+        const newPassport = {
+          id: `CP-2026-${Math.floor(100000 + Math.random() * 900000)}`,
+          name,
+          origin,
+          sector,
+          yearsExp,
+          docStatus,
+          readinessScore,
+          skills,
+          bridgingTrack: config.bridgingTrack,
+          assessmentMethod: config.assessmentMethod,
+          stipendKES: config.stipendKES,
+          createdAt: new Date().toISOString()
+        };
+
+        passports.unshift(newPassport);
+        savePassports();
+        updateMetrics();
+        renderPassportPreview(newPassport);
+        renderDirectory();
+        showToast(`Competency Passport ${newPassport.id} issued for ${newPassport.name}.`);
+      } catch (err) {
+        console.error("Error generating passport:", err);
+        showToast("Unable to issue passport. Please check form inputs.", true);
+      }
+    });
+
+    // Reset form button
+    document.getElementById("reset-form-btn").addEventListener("click", () => {
+      document.getElementById("passport-form").reset();
+      const sector = document.getElementById("sector-select").value;
+      renderChecklist(sector);
+      showToast("Form reset to defaults.");
+    });
+
+    // Sector and readiness listeners
+    document.getElementById("sector-select").addEventListener("change", (e) => {
+      renderChecklist(e.target.value);
+    });
+    document.getElementById("years-exp").addEventListener("input", updateLiveReadiness);
+    document.querySelectorAll('input[name="docStatus"]').forEach((radio) => {
+      radio.addEventListener("change", updateLiveReadiness);
+    });
+
+    // Directory search & filter listeners
+    document.getElementById("directory-search").addEventListener("input", renderDirectory);
+    document.getElementById("directory-sector-filter").addEventListener("change", renderDirectory);
+
+    // Format passport summary as plain text
+    function formatPassportSummary(p) {
+      return [
+        `COMPETENCY PASSPORT (${p.id}) — SDGs 4 & 8`,
+        `Candidate: ${p.name} (${p.origin})`,
+        `Sector: ${p.sector} | Experience: ${p.yearsExp} yrs | Readiness: ${p.readinessScore}%`,
+        `Credential Status: ${p.docStatus}`,
+        `Bridging & Assessment: ${p.bridgingTrack} — ${p.assessmentMethod}`,
+        `Fee Waiver & Stipend: 100% Exam Fee Waived + KES ${Number(p.stipendKES).toLocaleString()} Stipend`,
+        `Validated Skills: ${(p.skills || []).join(", ") || "Pending"}`
+      ].join("\n");
+    }
+
+    // Copy to clipboard using execCommand fallback for iframe compatibility
+    document.getElementById("copy-summary-btn").addEventListener("click", () => {
+      if (!activePassport) return;
+      const text = formatPassportSummary(activePassport);
+      try {
+        const tempArea = document.createElement("textarea");
+        tempArea.value = text;
+        tempArea.style.position = "fixed";
+        tempArea.style.opacity = "0";
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(tempArea);
+        if (ok) {
+          showToast("Passport summary copied to clipboard.");
+        } else {
+          showToast("Copy action was not permitted by browser.", true);
+        }
+      } catch (err) {
+        console.error("Copy error:", err);
+        showToast("Unable to copy summary.", true);
+      }
+    });
+
+    // Trigger file download helper
+    function triggerDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("export-json-btn").addEventListener("click", () => {
+      if (!activePassport) return;
+      triggerDownload(
+        `${activePassport.id}-competency-passport.json`,
+        JSON.stringify(activePassport, null, 2),
+        "application/json"
+      );
+      showToast(`Exported ${activePassport.id} as JSON.`);
+    });
+
+    document.getElementById("export-txt-btn").addEventListener("click", () => {
+      if (!activePassport) return;
+      triggerDownload(
+        `${activePassport.id}-competency-passport.txt`,
+        formatPassportSummary(activePassport),
+        "text/plain"
+      );
+      showToast(`Exported ${activePassport.id} as TXT.`);
+    });
+
+    document.getElementById("print-passport-btn").addEventListener("click", () => {
+      window.print();
+    });
+
+    // HTML escape utility
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // Initialize application state on load
+    loadPassports();
+    updateMetrics();
+    renderDirectory();
+    const initialPassport = passports[0];
+    if (initialPassport) {
+      document.getElementById("candidate-name").value = initialPassport.name;
+      document.getElementById("candidate-origin").value = initialPassport.origin;
+      document.getElementById("sector-select").value = initialPassport.sector;
+      document.getElementById("years-exp").value = initialPassport.yearsExp;
+      const radioEl = document.querySelector(`input[name="docStatus"][value="${initialPassport.docStatus}"]`);
+      if (radioEl) radioEl.checked = true;
+      renderChecklist(initialPassport.sector, initialPassport.skills);
+      renderPassportPreview(initialPassport);
+    } else {
+      renderChecklist("Software & Cloud Engineering");
+    }
+  </script>
+</body>
+</html>
